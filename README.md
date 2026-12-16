@@ -15,8 +15,7 @@ Image_captioning project/
 │   ├── data/              # prepare_data.py, dataset.py, extract_features.py
 │   ├── models/            # encoder.py, decoder.py
 │   ├── utils/             # checkpoint.py, metrics.py
-│   ├── train.py  evaluate.py  predict.py
-│   └── README_old.md      # original README (partly out of date, see below)
+│   └── train.py  evaluate.py  predict.py
 ├── notebooks/
 │   └── colab_run.ipynb    # the notebook you run on a Colab GPU
 ├── assets/test_image.jpg
@@ -43,8 +42,7 @@ They stay on Google Drive in `My Drive/image_captioning/flickr8k/`.
    `/content/drive/MyDrive/image_captioning`).
 
 Everything else is byte-for-byte the code that was on Drive.
-Known gap: `README_old.md` describes resumable training via `latest.pt` and 20 epochs; the current
-`train.py` trains 10 epochs and keeps only `best_model.pt`. It also writes to `checkpoints_coverage/`
+Note: the current `train.py` trains 10 epochs and keeps only `best_model.pt` (no resuming). It also writes to `checkpoints_coverage/`
 (the last experiment) — change `CHECKPOINT_DIR` / `METRICS_CSV_PATH` / `COVERAGE_LAMBDA` there
 before starting a new run.
 

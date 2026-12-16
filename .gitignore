@@ -10,3 +10,6 @@ kaggle.json
 venv/
 *.egg-info/
 .pytest_cache/
+*.env
+!.env.example
+.secrets/

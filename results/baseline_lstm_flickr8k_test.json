@@ -1,0 +1,18 @@
+{
+  "model": "ResNet50 (frozen, 7x7 grid) + LSTM decoder with soft attention",
+  "checkpoint": "Drive: image_captioning/flickr8k/checkpoints/best_model.pt (best val BLEU-4 0.2063, epoch 7)",
+  "dataset": "Flickr8k",
+  "split": "test (810 images, image-level split, seed 42)",
+  "source": "notebooks/01_baseline_lstm.ipynb run on Colab T4, 2026-12-17",
+  "metrics": {
+    "greedy": {"bleu-1": 0.6154, "bleu-2": 0.4400, "bleu-3": 0.2996, "bleu-4": 0.1998, "meteor": 0.4184},
+    "beam3":  {"bleu-1": 0.6311, "bleu-2": 0.4573, "bleu-3": 0.3196, "bleu-4": 0.2180, "meteor": 0.4296}
+  },
+  "notes": [
+    "METEOR is NLTK's implementation, which scores higher than the official Java METEOR used in papers; compare it only within this repo.",
+    "CIDEr was not computed for the baseline run (its evaluate.py does not save predictions)."
+  ],
+  "showcase": {
+    "assets/test_image.jpg": "a man and a woman walking on a sidewalk"
+  }
+}

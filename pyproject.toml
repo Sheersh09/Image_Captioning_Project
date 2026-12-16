@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "captioning"
+version = "0.2.0"
+description = "Image captioning on Flickr8k: an attention LSTM baseline and a fine-tuned BLIP model"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = [
+    "torch>=2.3",
+    "torchvision",
+    "transformers>=4.40",
+    "pillow",
+    "nltk",
+    "pycocoevalcap",
+]
+
+[project.optional-dependencies]
+train = ["kagglehub", "pandas", "matplotlib"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

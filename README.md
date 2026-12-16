@@ -1,81 +1,166 @@
-# Image Captioning
+# Image Captioning: from an attention LSTM to a fine-tuned vision-language model
 
-Goal: an image captioning model that gives near-accurate captions.
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-EE4C2C?logo=pytorch&logoColor=white)
+![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Transformers-FFD21E?logo=huggingface&logoColor=black)
+![Colab T4](https://img.shields.io/badge/Trained%20on-Colab%20T4%20(free)-F9AB00?logo=googlecolab&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-- **Stage 1 — Baseline (done, in `baseline/`)**: frozen ResNet50 encoder + LSTM decoder with
-  soft attention ("Show, Attend and Tell"), trained on Flickr8k. Best val BLEU-4 ≈ 0.206.
-- **Stage 2 — Upgrade (next)**: fine-tune a pretrained vision-language captioner (e.g. BLIP)
-  and compare it against the baseline on the same test split.
+Generate a one-sentence description of any photo. I built a classic
+**CNN + attention LSTM** from scratch, measured where it stops improving, then
+**fine-tuned BLIP**, a pre-trained vision-language transformer, on the same data
+and test split so the two can be compared directly. Everything runs on a free
+Colab GPU.
 
-## Folder layout
+<p align="center"><img src="assets/test_image.jpg" width="480" alt="A man walking a golden retriever on a leash in a park"></p>
+
+| Model | Caption for the photo above |
+|---|---|
+| Stage 1: ResNet50 + attention LSTM | *"a man and a woman walking on a sidewalk"* ❌ misses the dog, invents a woman |
+| Stage 2: BLIP fine-tuned on Flickr8k | ⏳ *run `notebooks/02_blip_finetune.ipynb`, step 8* |
+
+---
+
+## Results (Flickr8k test set, 810 images)
+
+| Model | BLEU-1 | BLEU-4 | METEOR* | CIDEr | Trainable params |
+|---|---|---|---|---|---|
+| ResNet50 + attention LSTM, greedy | 0.615 | 0.200 | 0.418 | – | 10.6M |
+| ResNet50 + attention LSTM, beam 3 | 0.631 | **0.218** | 0.430 | – | 10.6M |
+| BLIP-base, zero-shot (no training) | ⏳ | ⏳ | ⏳ | ⏳ | 0 |
+| BLIP-base, fine-tuned (vision frozen) | ⏳ | ⏳ | ⏳ | ⏳ | ⏳ |
+
+Raw numbers: [`results/`](results/). ⏳ = pending a GPU run.
+\* NLTK's METEOR, which reads higher than the Java METEOR used in papers; compare it only within this table.
+
+**What the baseline experiments showed** (10 epochs each, best validation BLEU-4):
+
+| Variant | Val BLEU-4 | Takeaway |
+|---|---|---|
+| Baseline | 0.206 | matches the ~0.195 reported for this architecture on Flickr8k in *Show, Attend and Tell* |
+| + stronger regularisation | 0.208 | within noise |
+| + coverage (doubly-stochastic attention) penalty | 0.198 | fixed nothing measurable |
+
+Three different tweaks landed within ±0.01, so the limit is the architecture,
+not the hyper-parameters. That is the case for Stage 2.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph S1["Stage 1 · trained from scratch"]
+        A[Image 224×224] --> B["ResNet50<br/>(frozen, ImageNet)"]
+        B --> C["49 region<br/>vectors"]
+        C --> D["Soft attention"]
+        D --> E["LSTM decoder"]
+        E --> F["caption"]
+        E -. hidden state .-> D
+    end
+    subgraph S2["Stage 2 · transfer learning"]
+        G[Image 384×384] --> H["ViT encoder<br/>(BLIP, frozen)"]
+        H --> I["577 patch<br/>embeddings"]
+        I --> J["BERT-style decoder<br/>cross-attention<br/>(fine-tuned)"]
+        J --> K["caption"]
+    end
+```
+
+* **Stage 1** learns everything except the image features from 32k Flickr8k
+  captions. Attention heatmaps show which image region each word looked at.
+* **Stage 2** starts from BLIP, which was pre-trained on millions of image–text
+  pairs, and adapts its text decoder to Flickr8k captions with a small learning
+  rate.
+
+The ideas behind both stages (attention, teacher forcing, beam search,
+transfer learning, mixed precision, the metrics) are written up in
+**[docs/CONCEPTS.md](docs/CONCEPTS.md)**.
+
+## Engineering highlights
+
+- **Fair comparison by construction.** Both stages use the same image-level
+  80/10/10 split (seed 42) and the same text normalisation. A unit test checks
+  that the new split code reproduces the baseline's split exactly.
+- **Found a train/inference mismatch most tutorials miss.** BLIP's `generate()`
+  starts from a `[DEC]` token, while tokenized training text starts with
+  `[CLS]`. The collator swaps it, and a test guards it.
+- **Built for free GPUs.** fp16 mixed precision, gradient accumulation, frozen
+  vision encoder, and training that **resumes automatically** after a Colab
+  disconnect.
+- **Fast feedback.** `pytest` runs the whole pipeline (data → loss → train →
+  checkpoint → resume → evaluate → caption) on CPU in under 10 seconds, using a
+  tiny randomly-initialised BLIP.
+- **Scriptable.** Every step is a `python -m captioning.<step>` command; the
+  notebooks just call them.
+
+## Repository layout
 
 ```
-Image_captioning project/
-├── baseline/              # old Colab code, copied from Drive (image_captioning_project/)
-│   ├── data/              # prepare_data.py, dataset.py, extract_features.py
-│   ├── models/            # encoder.py, decoder.py
-│   ├── utils/             # checkpoint.py, metrics.py
-│   └── train.py  evaluate.py  predict.py
+├── src/captioning/          # Stage 2 package (pip install -e .)
+│   ├── data.py              #   Flickr8k parsing, split, datasets, collators
+│   ├── text.py              #   caption normalisation shared with Stage 1
+│   ├── modeling.py          #   load BLIP, freeze encoder, generate
+│   ├── train.py             #   fine-tuning loop (AMP, grad accumulation, resume)
+│   ├── evaluate.py          #   caption a split + BLEU / METEOR / CIDEr
+│   ├── metrics.py
+│   └── predict.py           #   caption your own images
+├── baseline/                # Stage 1: ResNet50 + attention LSTM (standalone scripts)
 ├── notebooks/
-│   └── colab_run.ipynb    # the notebook you run on a Colab GPU
-├── assets/test_image.jpg
-└── requirements.txt
+│   ├── 01_baseline_lstm.ipynb
+│   └── 02_blip_finetune.ipynb
+├── tests/                   # CPU tests with a tiny BLIP
+├── results/                 # metrics.json files behind the tables above
+├── docs/CONCEPTS.md         # the deep-learning concepts, explained
+└── assets/
 ```
 
-Training outputs (vocab, splits, checkpoints, metrics, attention plots) are **not** in this folder.
-They stay on Google Drive in `My Drive/image_captioning/flickr8k/`.
+Large files (datasets, checkpoints, predictions) live on Google Drive, not in git.
 
-## Existing results (Flickr8k, 10 epochs each)
+## Quickstart
 
-| Run | Best val BLEU-4 | Epoch | Checkpoint (on Drive) |
-|---|---|---|---|
-| Baseline | 0.2063 | 7 | `checkpoints/best_model.pt` |
-| Regularized | 0.2082 | 5 | `checkpoints_regularized/best.pt` |
-| Coverage penalty | 0.1983 | 6 | `checkpoints_coverage/best_model.pt` |
+**On Colab (recommended: free T4 GPU).** Open `notebooks/02_blip_finetune.ipynb`
+in Colab, or in VS Code with the Colab extension, and run the cells top to
+bottom. You'll need a Kaggle API key for the dataset.
 
-## Changes made while moving the code here
+**Commands** (on any machine with a GPU):
 
-1. `baseline/predict.py` now loads the **baseline** checkpoint (same as `evaluate.py`).
-   Before, it imported `CHECKPOINT_DIR` from `train.py`, which points at the coverage experiment.
-2. `baseline/data/prepare_data.py`: `DRIVE_ROOT` can be overridden with the
-   `CAPTION_DATA_ROOT` environment variable (default unchanged:
-   `/content/drive/MyDrive/image_captioning`).
+```bash
+pip install -e ".[train]"
 
-Everything else is byte-for-byte the code that was on Drive.
-Note: the current `train.py` trains 10 epochs and keeps only `best_model.pt` (no resuming). It also writes to `checkpoints_coverage/`
-(the last experiment) — change `CHECKPOINT_DIR` / `METRICS_CSV_PATH` / `COVERAGE_LAMBDA` there
-before starting a new run.
+# zero-shot score of pre-trained BLIP
+python -m captioning.evaluate --prompt "a picture of" --out-dir outputs/zero_shot
 
-## How to work: edit locally, train on Colab GPU
+# fine-tune (resumable), then score the test split
+python -m captioning.train --output-dir outputs/blip_flickr8k --epochs 5
+python -m captioning.evaluate --model outputs/blip_flickr8k/best --out-dir outputs/blip_flickr8k/test_eval
 
-### One-time setup
+# caption your own photos
+python -m captioning.predict my_photo.jpg --model outputs/blip_flickr8k/best
+```
 
-1. Open this folder in VS Code (**File → Open Folder…**). Install these extensions from the
-   Extensions view (Ctrl+Shift+X): **Python**, **Jupyter** (Microsoft) and **Colab** (Google).
-2. Put the code on GitHub so the Colab machine can fetch it (Colab cannot read files on your PC):
-   ```bash
-   git init
-   git add .
-   git commit -m "Baseline image captioning code"
-   # create an empty private repo on github.com, then:
-   git remote add origin https://github.com/<you>/image-captioning.git
-   git push -u origin main
-   ```
-3. Have your Kaggle username and API key ready (kaggle.com → Settings → API).
+Without `--data-root`, Flickr8k is downloaded with `kagglehub`
+(set `KAGGLE_USERNAME` and `KAGGLE_KEY`).
 
-### Each session
+**Tests** (CPU, no downloads):
 
-1. Open `notebooks/colab_run.ipynb` → **Select Kernel → Colab → New Colab Server → GPU (T4)**.
-2. Run the cells top to bottom. The notebook:
-   - checks the GPU,
-   - tries to mount Google Drive (works in Colab in the browser; inside VS Code, `drive.mount()`
-     may not be supported — then outputs go to `/content/outputs` and you must download anything
-     you want to keep),
-   - clones/pulls this repo from GitHub,
-   - asks for Kaggle credentials,
-   - runs data prep → train → evaluate.
+```bash
+pip install -e ".[dev]" && pytest
+```
 
-Edit code in VS Code → `git push` → re-run the "get code" cell in the notebook to pull.
+## Roadmap
 
-**Want old checkpoints and results?** Use Colab in the browser (where Drive mounts): open
-`notebooks/colab_run.ipynb` there via **File → Upload notebook**, or upload it to Drive.
+- [x] Stage 1: attention LSTM baseline + three ablations
+- [x] Stage 2 code: BLIP fine-tuning, evaluation, tests
+- [ ] Stage 2 results: zero-shot and fine-tuned scores on the test split
+- [ ] Scale up the data: Flickr30k, then MS-COCO; nocaps as an out-of-domain test
+- [ ] Compare other captioners (GIT, Florence-2) and LoRA vs. full fine-tuning
+- [ ] Error analysis: counting, colours, rare objects
+- [ ] Gradio demo on Hugging Face Spaces
+
+## References
+
+- Xu et al., 2015. *Show, Attend and Tell: Neural Image Caption Generation with Visual Attention.*
+- Li et al., 2022. *BLIP: Bootstrapping Language-Image Pre-training for Unified Vision-Language Understanding and Generation.*
+- Vedantam et al., 2015. *CIDEr: Consensus-based Image Description Evaluation.*
+- Dataset: Flickr8k (Hodosh et al., 2013), via Kaggle.

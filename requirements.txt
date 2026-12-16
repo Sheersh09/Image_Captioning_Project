@@ -1,0 +1,6 @@
+torch
+torchvision
+nltk
+kagglehub
+matplotlib
+pillow

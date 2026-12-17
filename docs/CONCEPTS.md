@@ -57,6 +57,10 @@ Design choices in `src/captioning/train.py`:
 | One random caption per image per epoch | Same variety over epochs as using all 5, at 1/5 of the image-loading cost. |
 | Select the best epoch by val CIDEr | CIDEr tracks human judgement better than BLEU. |
 
+In the actual run, validation CIDEr peaked at epoch 2 (1.050) while training
+loss kept falling to epoch 5: the classic sign of overfitting a small dataset.
+Selecting by validation CIDEr, not by the last epoch, is what protects against it.
+
 **The [DEC] token detail.** BLIP's `generate()` starts every caption from a
 special decoder-start token ([DEC]). A tokenizer encodes training text starting
 with [CLS]. If training doesn't swap [CLS] for [DEC], the model learns to

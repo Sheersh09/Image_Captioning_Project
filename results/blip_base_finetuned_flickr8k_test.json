@@ -1,0 +1,22 @@
+{
+  "model": "BLIP-base fine-tuned on Flickr8k train, 5 epochs, vision frozen; best epoch by val CIDEr (epoch 2); beam 3",
+  "dataset": "Flickr8k",
+  "split": "test (810 images, image-level split, seed 42)",
+  "source": "notebooks/02_blip_finetune.ipynb run on Colab T4, 2026-12-17",
+  "metrics": {
+    "bleu-1": 0.7478,
+    "bleu-2": 0.5915,
+    "bleu-3": 0.4555,
+    "bleu-4": 0.3424,
+    "cider": 0.9728,
+    "meteor": 0.5558,
+    "num_images": 810
+  },
+  "decoding": {
+    "num_beams": 3,
+    "max_new_tokens": 30,
+    "min_new_tokens": 5,
+    "no_repeat_ngram_size": 3,
+    "prompt": null
+  }
+}

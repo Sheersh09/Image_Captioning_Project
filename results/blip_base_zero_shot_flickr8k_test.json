@@ -1,0 +1,22 @@
+{
+  "model": "BLIP-base (Salesforce/blip-image-captioning-base), no training, prompt 'a picture of', beam 3",
+  "dataset": "Flickr8k",
+  "split": "test (810 images, image-level split, seed 42)",
+  "source": "notebooks/02_blip_finetune.ipynb run on Colab T4, 2026-12-17",
+  "metrics": {
+    "bleu-1": 0.6583,
+    "bleu-2": 0.5033,
+    "bleu-3": 0.362,
+    "bleu-4": 0.2533,
+    "cider": 0.6724,
+    "meteor": 0.4305,
+    "num_images": 810
+  },
+  "decoding": {
+    "num_beams": 3,
+    "max_new_tokens": 30,
+    "min_new_tokens": 5,
+    "no_repeat_ngram_size": 3,
+    "prompt": "a picture of"
+  }
+}

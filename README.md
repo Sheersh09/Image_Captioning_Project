@@ -180,6 +180,7 @@ pip install -e ".[dev]" && pytest
 - [x] Stage 2 code: BLIP fine-tuning, evaluation, tests
 - [x] Stage 2 results: zero-shot and fine-tuned scores on the test split
 - [ ] Unfreeze the vision encoder; tune decoding (beam width, length penalty)
+- [ ] Wild set: 100–150 everyday photos from friends (streets, rooms, food, night, text), zero-shot vs fine-tuned, judged per category
 - [ ] Scale up the data: Flickr30k, then MS-COCO; nocaps as an out-of-domain test
 - [ ] Compare other captioners (GIT, Florence-2) and LoRA vs. full fine-tuning
 - [ ] Error analysis: counting, colours, rare objects

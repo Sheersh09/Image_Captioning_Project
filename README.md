@@ -172,6 +172,7 @@ transfer learning, mixed precision, the metrics) are written up in
 │   ├── train.py             #   fine-tune, keep the best epoch
 │   ├── evaluate.py          #   caption the test split, BLEU / METEOR / CIDEr
 │   └── caption.py           #   caption any photo
+├── demo/app.py              # Gradio demo (Hugging Face Space)
 ├── notebooks/
 │   ├── 01_baseline_lstm.ipynb
 │   └── 02_blip_finetune.ipynb

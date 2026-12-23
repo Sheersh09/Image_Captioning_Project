@@ -17,13 +17,14 @@ Colab GPU.
 
 **Try it:** [live demo](https://huggingface.co/spaces/butcher0911/image-captioning-demo): upload a photo and compare the two models side by side. The fine-tuned model is on the Hugging Face Hub as [`butcher0911/blip-flickr8k-captioner`](https://huggingface.co/butcher0911/blip-flickr8k-captioner).
 
-<p align="center"><img src="assets/test_image.jpg" width="480" alt="A man walking a golden retriever on a leash in a park"></p>
+<p align="center"><img src="assets/test_image.jpg" width="360" alt="Sunset over a rocky beach at low tide, with two people standing on the rocks"></p>
 
-| Model | Caption for the photo above |
+| Model | Caption for my photo above |
 |---|---|
-| Stage 1: ResNet50 + attention LSTM | *"a man and a woman walking on a sidewalk"* ❌ misses the dog, invents a woman |
-| Stage 2a: BLIP, zero-shot | *"a man walking his dog"* ✅ right, but generic |
-| Stage 2b: BLIP fine-tuned on Flickr8k | *"a man walking a white dog on a leash"* ✅ dog, leash and coat colour |
+| BLIP, zero-shot | *"a person walking on the beach"*: right scene, but vague |
+| BLIP fine-tuned on Flickr8k | *"a man is walking on the beach at sunset"*: adds the sunset |
+
+Captions come from the live demo. The fine-tuned model adds detail like *sunset*, but neither model notices the rocks and tide pools, and it guesses "a man" for two small figures. These are typical of the limits covered in the [wild-set results](#real-world-photos-wild-set).
 
 ---
 

@@ -11,7 +11,7 @@ forcing** — the decoder always sees the *true* previous words — and the loss
 cross-entropy over the vocabulary at every position. At inference there are no
 true words, so the model feeds back its own predictions (greedy or beam search).
 
-*Code:* `baseline/train.py` (LSTM), `src/captioning/data.py::TrainCollator` (BLIP labels).
+*Code:* `baseline/train.py` (LSTM), `blip/data.py` → `make_collate` (BLIP labels).
 
 ## 2. Stage 1 — encoder–decoder with soft attention ("Show, Attend and Tell")
 
@@ -45,14 +45,13 @@ to the image patches, already fine-tuned on COCO captions.
 cross-entropy loss, on Flickr8k captions, with a small learning rate (2e-5) so
 the pre-trained weights move only slightly.
 
-Design choices in `src/captioning/train.py`:
+Design choices in `blip/train.py`:
 
 | Choice | Why |
 |---|---|
-| Freeze the vision encoder (default) | Its features are already good; halves trainable params, saves memory, reduces overfitting on 6k images. `--train-vision` to unfreeze. |
+| Freeze the vision encoder | Its features are already good; fewer trainable params, less memory, less overfitting on 6k images. |
 | AdamW + linear warm-up/decay | Standard for transformers: warm-up avoids large early updates that wreck pre-trained weights. |
 | Mixed precision (fp16 + GradScaler) | ~2× faster and less memory on a T4. The scaler multiplies the loss so small fp16 gradients don't underflow to zero. |
-| Gradient accumulation | Effective batch 32 on a GPU that fits 16. |
 | Gradient clipping at 1.0 | Guards against occasional exploding updates. |
 | One random caption per image per epoch | Same variety over epochs as using all 5, at 1/5 of the image-loading cost. |
 | Select the best epoch by val CIDEr | CIDEr tracks human judgement better than BLEU. |
@@ -64,8 +63,8 @@ Selecting by validation CIDEr, not by the last epoch, is what protects against i
 **The [DEC] token detail.** BLIP's `generate()` starts every caption from a
 special decoder-start token ([DEC]). A tokenizer encodes training text starting
 with [CLS]. If training doesn't swap [CLS] for [DEC], the model learns to
-continue from a token it will never see at inference. `TrainCollator` does the
-swap, and a unit test checks it.
+continue from a token it will never see at inference. `make_collate` does the
+swap.
 
 ## 4. Decoding
 
@@ -86,13 +85,12 @@ swap, and a unit test checks it.
 
 Fair comparison needs the **same test images** and the **same text
 normalisation** for every model. Both are shared between the two stages
-(`src/captioning/data.py::create_splits`, `src/captioning/text.py`), and a unit
-test checks the split matches the baseline's algorithm.
+(`blip/data.py`), and `tests/test_data.py` checks the split matches the
+baseline's algorithm.
 
-## 6. Engineering for free GPUs
+## 6. Fitting a free GPU
 
-Colab sessions disconnect. Training writes `last/` (weights + optimizer +
-scheduler + scaler state) after every epoch, and re-running the same command
-resumes from it. The full pipeline is covered by CPU unit tests that use a tiny
-randomly-initialised BLIP, so bugs show up in seconds instead of after an hour
-on a GPU.
+Mixed precision (fp16) roughly halves memory and time on a T4, and the frozen
+image encoder needs no gradients. Together they make 5 epochs take about 18
+minutes, short enough that resuming an interrupted run isn't worth the extra
+code: just rerun it.

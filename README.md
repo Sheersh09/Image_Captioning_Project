@@ -33,7 +33,8 @@ Colab GPU.
 | **BLIP-base, fine-tuned, beam 3** | **0.748** | **0.342** | **0.556** | **0.973** | 5 epochs, ~18 min on a T4, ViT frozen |
 
 **+57% BLEU-4 over the LSTM, +45% CIDEr over zero-shot BLIP.** Raw numbers and the
-training log: [`results/`](results/).
+training log: [`results/`](results/). (Produced with an earlier, longer version of
+`blip/` using the same settings: batch 32, lr 2e-5, frozen image encoder.)
 \* NLTK's METEOR, which reads higher than the Java METEOR used in papers; compare it only within this table.
 
 **What the baseline experiments showed** (10 epochs each, best validation BLEU-4):
@@ -106,85 +107,62 @@ transfer learning, mixed precision, the metrics) are written up in
 ## Engineering highlights
 
 - **Fair comparison by construction.** Both stages use the same image-level
-  80/10/10 split (seed 42) and the same text normalisation. A unit test checks
-  that the new split code reproduces the baseline's split exactly.
+  80/10/10 split (seed 42) and the same caption cleaning. A test checks that
+  the BLIP code reproduces the baseline's split exactly.
 - **Found a train/inference mismatch most tutorials miss.** BLIP's `generate()`
-  starts from a `[DEC]` token, while tokenized training text starts with
-  `[CLS]`. The collator swaps it, and a test guards it.
-- **Built for free GPUs.** fp16 mixed precision, gradient accumulation, frozen
-  vision encoder, and training that **resumes automatically** after a Colab
-  disconnect.
-- **Fast feedback.** `pytest` runs the whole pipeline (data → loss → train →
-  checkpoint → resume → evaluate → caption) on CPU in under 10 seconds, using a
-  tiny randomly-initialised BLIP.
-- **Scriptable.** Every step is a `python -m captioning.<step>` command; the
-  notebooks just call them.
+  starts every caption from a `[DEC]` token, while tokenized training text
+  starts with `[CLS]`. Training swaps it so the model learns what it is later
+  asked to do.
+- **Fits a free GPU.** fp16 mixed precision and a frozen image encoder: 5 epochs
+  in about 18 minutes on a Colab T4.
+- **Small and readable.** Stage 2 is four short scripts (~300 lines) you can run
+  directly; the notebook just calls them.
 
 ## Repository layout
 
 ```
-├── src/captioning/          # Stage 2 package (pip install -e .)
-│   ├── data.py              #   Flickr8k parsing, split, datasets, collators
-│   ├── text.py              #   caption normalisation shared with Stage 1
-│   ├── modeling.py          #   load BLIP, freeze encoder, generate
-│   ├── train.py             #   fine-tuning loop (AMP, grad accumulation, resume)
-│   ├── evaluate.py          #   caption a split + BLEU / METEOR / CIDEr
-│   ├── metrics.py
-│   └── predict.py           #   caption your own images
-├── baseline/                # Stage 1: ResNet50 + attention LSTM (standalone scripts)
+├── baseline/                # Stage 1: ResNet50 + attention LSTM
+├── blip/                    # Stage 2: BLIP fine-tuning
+│   ├── data.py              #   Flickr8k loading, split, training batches
+│   ├── train.py             #   fine-tune, keep the best epoch
+│   ├── evaluate.py          #   caption the test split, BLEU / METEOR / CIDEr
+│   └── caption.py           #   caption any photo
 ├── notebooks/
 │   ├── 01_baseline_lstm.ipynb
 │   └── 02_blip_finetune.ipynb
-├── tests/                   # CPU tests with a tiny BLIP
-├── results/                 # metrics.json files behind the tables above
+├── results/                 # metrics behind the tables above
+├── tests/test_data.py       # the split matches the baseline's
 ├── docs/CONCEPTS.md         # the deep-learning concepts, explained
 └── assets/
 ```
 
-Large files (datasets, checkpoints, predictions) live on Google Drive, not in git.
+Datasets, model checkpoints and the wild-set photos live on Google Drive, not in git.
 
 ## Quickstart
 
-**On Colab (recommended: free T4 GPU).** Open `notebooks/02_blip_finetune.ipynb`
-in Colab, or in VS Code with the Colab extension, and run the cells top to
-bottom. You'll need a Kaggle API key for the dataset.
+**On Colab (free T4 GPU):** open `notebooks/02_blip_finetune.ipynb` and run the
+cells top to bottom. You'll need a Kaggle API key for the dataset.
 
-**Commands** (on any machine with a GPU):
-
-```bash
-pip install -e ".[train]"
-
-# zero-shot score of pre-trained BLIP
-python -m captioning.evaluate --prompt "a picture of" --out-dir outputs/zero_shot
-
-# fine-tune (resumable), then score the test split
-python -m captioning.train --output-dir outputs/blip_flickr8k --epochs 5
-python -m captioning.evaluate --model outputs/blip_flickr8k/best --out-dir outputs/blip_flickr8k/test_eval
-
-# caption your own photos
-python -m captioning.predict my_photo.jpg --model outputs/blip_flickr8k/best
-```
-
-Without `--data-root`, Flickr8k is downloaded with `kagglehub`
-(set `KAGGLE_USERNAME` and `KAGGLE_KEY`).
-
-**Tests** (CPU, no downloads):
+**Commands** (from the `blip/` folder, on a machine with a GPU):
 
 ```bash
-pip install -e ".[dev]" && pytest
+pip install torch transformers pycocoevalcap nltk kagglehub
+
+python evaluate.py --data <flickr8k folder> --prompt "a picture of" --out results/zero_shot
+python train.py    --data <flickr8k folder> --out runs/blip_flickr8k
+python evaluate.py --data <flickr8k folder> --model runs/blip_flickr8k/best --out results/fine_tuned
+python caption.py  my_photo.jpg --model runs/blip_flickr8k/best
 ```
+
+The Flickr8k folder is the Kaggle dataset `adityajn105/flickr8k` (`Images/` + `captions.txt`).
 
 ## Roadmap
 
 - [x] Stage 1: attention LSTM baseline + three ablations
-- [x] Stage 2 code: BLIP fine-tuning, evaluation, tests
-- [x] Stage 2 results: zero-shot and fine-tuned scores on the test split
-- [ ] Unfreeze the vision encoder; tune decoding (beam width, length penalty)
-- [ ] Wild set: 100–150 everyday photos from friends (streets, rooms, food, night, text), zero-shot vs fine-tuned, judged per category
-- [ ] Scale up the data: Flickr30k, then MS-COCO; nocaps as an out-of-domain test
-- [ ] Compare other captioners (GIT, Florence-2) and LoRA vs. full fine-tuning
-- [ ] Error analysis: counting, colours, rare objects
+- [x] Stage 2: fine-tuned BLIP, evaluated on the same test split
+- [ ] Wild set: 86 everyday photos from friends (streets, food, animals, night, text): zero-shot vs fine-tuned, judged per category
 - [ ] Gradio demo on Hugging Face Spaces
+- [ ] Build vs. buy: fine-tuned BLIP vs. a hosted multimodal API on the wild set (quality, latency, cost per 1,000 images)
 
 ## References
 

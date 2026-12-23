@@ -1,0 +1,86 @@
+filename,category,zero_shot,fine_tuned,better,note
+wild_001.jpg,nature,a person walking on the beach,a man is walking on the beach at sunset,fine_tuned,people are standing on the rocks (not walking); FT adds the sunset
+wild_002.jpg,nature,a sunset over a river,a red cloud hangs over a lake,fine_tuned,red cloud over water at sunset; FT judged better (owner's call)
+wild_003.jpg,street,an empty road in the middle of a city,a road in a rural area,fine_tuned,empty road outside a city; ZS wrongly says city
+wild_004.jpg,indoor/objects,a desk and chair in a room,a wooden desk with two shelves and a black chair,fine_tuned,"FT more detail, all correct (shelves, black chair)"
+wild_005.jpg,people,a man with a suitcase at a train station,a man with a green suitcase is waiting at a train station,fine_tuned,"FT adds green suitcase, correct"
+wild_006.jpg,street,a car driving down the road,a man driving a car on a rural road,both,dashboard view; FT assumes a driver and adds rural road; both fair
+wild_007.jpg,street,a police car on a street,a police car is parked on the side of the road,neither,both call a white car a police car
+wild_008.jpg,nature,"the niagara falls in niagara, ontario",a boat is going down the rapids of the niagara river,neither,Rhine-style falls; both say Niagara (memorised landmark)
+wild_009.jpg,places,a person sitting on a blanket in front of a tower,a man is sitting on the ground in front of a tower,zero_shot,the seated person is a woman; FT says a man
+wild_010.jpg,nature,a road with a mountain in the background,a road in the middle of a green field with mountains in the background,fine_tuned,"FT more complete (field, mountains)"
+wild_011.jpg,vehicles,a blue and yellow train on the tracks,a blue and yellow train is stopped at the side of the road,zero_shot,train at a level crossing; FT says stopped at the side of the road
+wild_012.jpg,places,a restaurant in the mountains,a restaurant with tables and chairs outside,both,"ZS reads the mountain setting, FT the outdoor tables"
+wild_013.jpg,vehicles,the front end of a white mas car,a white mas car parked in front of a building,both,both cut off the brand (mas car = Maserati)
+wild_014.jpg,text,a plane flying over a map,a screen showing a flight path with a plane in the background,fine_tuned,FT correctly reads it as a flight-path screen
+wild_015.jpg,places,people at an airport terminal,people are standing in line at an airport,both,"airport departures, both right"
+wild_016.jpg,vehicles,an air india plane at an airport,a red and white airplane is parked at an airport,zero_shot,ZS names Air India; FT drops the brand
+wild_017.jpg,animals,a black cat laying on a bed,a black cat with blue eyes laying on a bed,both,both call a tortoiseshell cat black
+wild_018.jpg,animals,a white bird perched on a branch,a white bird is perched on a tree branch,both,"cockatoo on a branch, both right"
+wild_019.jpg,animals,a bird in a cage,two white birds in a cage,fine_tuned,FT counts two birds correctly
+wild_020.jpg,animals,ducks swimming in a pond,three white ducks are swimming in a pond,fine_tuned,FT counts three ducks correctly
+wild_021.jpg,animals,a bird sitting on a tree branch,a red and black bird is perched on a wire fence,fine_tuned,"red and black bird on a wire fence: FT exact, ZS says branch"
+wild_022.jpg,animals,two colorful birds perched on a branch,two colorful birds are perched on a branch,both,identical
+wild_023.jpg,animals,a duck standing in the grass,a white and brown duck is standing in the grass,both,it is a goose; both say duck
+wild_024.jpg,animals,a duck standing on a rock by the water,a duck stands on a rock near the water,both,identical meaning
+wild_025.jpg,animals,a duck on the ground,a duck is standing on the grass near a wooden fence,fine_tuned,"FT adds the wooden fence, correct"
+wild_026.jpg,animals,two ducks in the grass,two ducks are sitting on the grass,both,both right
+wild_027.jpg,animals,two parrots sitting on a wooden bench,two blue and gold macaws are sitting on a wooden perch,fine_tuned,FT names blue and gold macaws
+wild_028.jpg,animals,a dog laying on the ground,a black and brown dog laying on the ground,fine_tuned,"FT adds black and brown, correct"
+wild_029.jpg,animals,a cat in a backpack,a cat is sitting on the back of a backpack,fine_tuned,cat on top of a backpack: FT more precise
+wild_030.jpg,animals,a bird standing on a sidewalk,a black and white bird is standing on a sidewalk,fine_tuned,FT adds colours (lapwing)
+wild_031.jpg,animals,a spider in the air,a spider is hanging upside down from its web,fine_tuned,"FT: hanging from its web, correct"
+wild_032.jpg,animals,a squirrel in the grass,a squirrel is standing in the grass,both,"squirrel, both right"
+wild_033.jpg,animals,a monkey in the grass,a monkey is standing in the grass,neither,it is a squirrel; both say monkey
+wild_034.jpg,animals,a cat laying on a table,a fluffy white cat is laying on its back on a table,fine_tuned,"FT: fluffy white cat on its back, correct"
+wild_035.jpg,animals,a bird in a field,a bird is standing in the tall grass,both,peacock; both only say bird
+wild_036.jpg,indoor/objects,a store filled with lots of food,a man is standing in front of a display of food,both,snack shop with two men behind the counter; both fair
+wild_037.jpg,indoor/objects,some dumbs on a blue mat,a group of dumbbells sit on a blue mat,fine_tuned,FT says dumbbells; ZS breaks the word
+wild_038.jpg,people,a man taking a picture in a mirror,a man takes a picture of himself in a mirror,both,"mirror selfie, both right"
+wild_039.jpg,people,two people sitting in the back of a car,two young men are sitting in the back seat of a car,fine_tuned,"FT: two young men in the back seat, correct"
+wild_040.jpg,food,a bowl of pasta on a table,a bowl of pasta with a spoon in it,both,noodles; both say pasta
+wild_041.jpg,vehicles,a red car parked on the side of the road,a red car is parked in front of a house,fine_tuned,"FT adds in front of a house, correct"
+wild_042.jpg,people,a person standing in the water at sunset,a boy looks at the sunset over the water,fine_tuned,"FT: a boy looks at the sunset, correct"
+wild_043.jpg,food,some food on a newspaper,a table full of food with a newspaper in the background,zero_shot,food served on newspaper; FT says newspaper in the background
+wild_044.jpg,food,a person holding a cup with a drink in it,a hand holding a red cup filled with chocolate,fine_tuned,"FT: red cup with chocolate, correct"
+wild_045.jpg,food,a pan of food on a stove,a person is holding a spoon over a pan of food on a stove,fine_tuned,"FT adds the hand with a spatula, correct"
+wild_046.jpg,indoor/objects,a pair of flip flops,a pair of black flip flops,fine_tuned,FT adds black
+wild_047.jpg,vehicles,a car parked in a parking,a white car is parked in a parking lot,fine_tuned,FT adds white and parking lot
+wild_048.jpg,text,a building with a rainbow in the background,a poster with the words startup startup and startup startups in front of it,fine_tuned,FT knows it is a poster but garbles the text; ZS misses it is a poster
+wild_049.jpg,street,a car driving under a bridge,a white car is driving down a busy street,both,car under a flyover; both fine
+wild_050.jpg,text,a person holding a yellow box with the words the deluxe bits on it,a person holding a yellow box with the words the deluxe bits,both,both misread the brand name the same way
+wild_052.jpg,food,two plates of food on a table,two plates of food with rice and vegetables,fine_tuned,FT adds rice and vegetables
+wild_053.jpg,food,a plate of food on a table,a plate of food with a bowl of yogur and a plate with a side dish of rice,fine_tuned,FT: rice with raita and a side dish
+wild_054.jpg,vehicles,a person driving a car,a person driving a car on a highway,fine_tuned,FT adds highway
+wild_055.jpg,food,a plate of food on a table,a silver plate with two slices of toasted bread on it,fine_tuned,FT: toasted bread on a silver plate
+wild_056.jpg,nature,a body of water with boats in it,a group of people are sitting on the edge of a cliff overlooking a river,both,"both right: ZS the boats, FT the people sitting on the cliff"
+wild_057.jpg,street,a highway with cars on it,several cars are driving on a highway with a highway sign in the background,fine_tuned,FT adds the highway sign
+wild_058.jpg,places,a city from a boat on the water,a river with several boats and a church in the background,fine_tuned,"FT: boats and a church, correct"
+wild_059.jpg,animals,some swans on the water,a group of white swans are walking along a dock,fine_tuned,"FT: swans walking by the water, more precise"
+wild_060.jpg,places,a group of people inside of a building,a group of people are standing in a large building,both,"mall atrium, both generic"
+wild_061.jpg,vehicles,a blue car parked in front of a building,a blue car parked in front of a building,both,identical
+wild_062.jpg,places,a building with pumpkins in front of it,a bunch of pumpkins sit in front of a building,both,both right
+wild_063.jpg,places,a view from the roof of a building,a view of a city from a window,zero_shot,rooftop view; FT says from a window
+wild_064.jpg,vehicles,a train on the tracks,a green and yellow train is parked on the tracks,fine_tuned,FT adds green and yellow locomotive
+wild_065.jpg,night,a motorcycle parked on a street,a motorcycle is parked on the street at night,fine_tuned,FT adds at night
+wild_066.jpg,night,a city street at night,a man in a white shirt is walking down the street,both,"ZS the street at night, FT the man walking; both right"
+wild_067.jpg,places,a group of people in front of a temple,a group of people are standing in front of a temple,both,both right
+wild_068.jpg,nature,the gangra river from a bridge,a view of the gangra river from a bridge,both,both invent a river name (gangra)
+wild_069.jpg,indoor/objects,a watch on a table,a silver watch with a red and blue face,fine_tuned,FT: silver watch with red and blue bezel
+wild_070.jpg,food,a plate of food on a table,a plate of food is covered with tinfoils,zero_shot,paratha in a foil tray; FT wrongly says covered with foil
+wild_071.jpg,vehicles,a motorcycle parked in front of a wall,a black motorcycle parked in front of a white wall,fine_tuned,FT adds black and white wall
+wild_072.jpg,vehicles,a car parked on the side of the road,a white car parked on the side of the road,fine_tuned,FT adds white
+wild_073.jpg,nature,a large green field with trees and buildings in the background,a green field with a blue sky in the background,zero_shot,ZS includes the trees and buildings
+wild_074.jpg,nature,a sunset taken from a balcony,the sun is setting over the horizon of a city,zero_shot,"ZS: sunset from a balcony, more specific"
+wild_075.jpg,vehicles,a blue bmw z4 parked on the side of a road,a blue bmw z4 is parked in front of a tree,both,both name the BMW Z4
+wild_076.jpg,people,people walking across a bridge,a group of people walking across a bridge,both,both right
+wild_077.jpg,street,a street in a small town,a street scene in a rural area,both,both right
+wild_078.jpg,nature,the sun shining through the clouds,the sun is shining through the clouds,both,identical
+wild_079.jpg,places,a city from the top of a building,a yellow building stands out against the blue sky,both,both right
+wild_080.jpg,street,a street with a car parked on the side,a white car is driving down the street,zero_shot,car is parked; FT says driving
+wild_081.jpg,street,a city street at sunset,the sun is setting over a city street,both,both right
+wild_082.jpg,night,a man walking down the street,a man in a black shirt is walking on a sidewalk at night,fine_tuned,"FT: man in black walking at night, correct"
+wild_083.jpg,night,a bench in a park at night,a park bench is lit by street lights,both,both right
+wild_084.jpg,food,a person eating food at a table,a table with a bowl of food and a plate of rice,both,both partly right
+wild_085.jpg,people,me on the way to everest base camp,a man in a blue jacket is standing in the snow,fine_tuned,"ZS outputs a memorised web caption (""me on the way to everest base camp"")"
+wild_086.jpg,food,a plate of food on a table,a plate of noodles and meat with chopsticks,fine_tuned,FT: noodles and meat with chopsticks

@@ -72,6 +72,51 @@ where. Average caption length went from 6.5 to 11.0 words. It also introduced
 mistakes the pre-trained model didn't make (cricket → croquet). That is the
 next thing to study.
 
+### Real-world photos ("wild set")
+
+Benchmarks only show how a model does on its own kind of data. To see whether
+fine-tuning on Flickr8k helps or hurts on everyday photos, I collected **85
+phone photos from friends**: Indian streets and food, Swiss towns, animals,
+vehicles, night scenes, signs. Both BLIP versions captioned each one, and each
+pair was judged by hand: which caption describes the photo better?
+
+| Verdict | Photos |
+|---|---|
+| Fine-tuned better | **41** (48%) |
+| Both equally good | 32 (38%) |
+| Zero-shot better | 9 (11%) |
+| Both wrong | 3 (4%) |
+
+**Fine-tuned is better or as good on 86% of real-world photos.** By category:
+
+| Category | Photos | Fine-tuned better | Both good | Zero-shot better | Both wrong |
+|---|---|---|---|---|---|
+| Animals | 20 | 11 | 8 | 0 | 1 |
+| Vehicles | 11 | 6 | 3 | 2 | 0 |
+| Food | 10 | 6 | 2 | 2 | 0 |
+| Nature | 9 | 3 | 3 | 2 | 1 |
+| Places | 9 | 1 | 6 | 2 | 0 |
+| Streets | 8 | 2 | 4 | 1 | 1 |
+| People | 6 | 4 | 2 | 0 | 0 |
+| Objects | 5 | 4 | 1 | 0 | 0 |
+| Night | 4 | 2 | 2 | 0 | 0 |
+| Text / signs | 3 | 2 | 1 | 0 | 0 |
+
+- **What fine-tuning added: detail.** *"three white ducks are swimming in a pond"*
+  vs. *"ducks swimming in a pond"*; *"two blue and gold macaws"* vs. *"two parrots"*;
+  *"a silver plate with two slices of toasted bread"* vs. *"a plate of food"*.
+- **What it cost:** some world knowledge (zero-shot names *"an air india plane"*,
+  fine-tuned says *"a red and white airplane"*), and occasional wrong details
+  (a parked car described as driving, a woman described as a man). A few captions
+  are also inconsistent, e.g. a highway called a rural road.
+- **Where both fail, the limits of a 0.25B-parameter captioner:** exact species
+  (a goose called a duck, a squirrel called a monkey), dish names (noodles called
+  pasta), reading text (*"Belgique Bites"* read as *"deluxe bits"*) and landmarks
+  (a Swiss waterfall called Niagara).
+
+Every caption and verdict, with a note on each: [`results/wild_set_verdicts.csv`](results/wild_set_verdicts.csv).
+The photos stay private.
+
 ---
 
 ## How it works
@@ -160,7 +205,7 @@ The Flickr8k folder is the Kaggle dataset `adityajn105/flickr8k` (`Images/` + `c
 
 - [x] Stage 1: attention LSTM baseline + three ablations
 - [x] Stage 2: fine-tuned BLIP, evaluated on the same test split
-- [ ] Wild set: 86 everyday photos from friends (streets, food, animals, night, text): zero-shot vs fine-tuned, judged per category
+- [x] Wild set: 85 everyday photos from friends, zero-shot vs fine-tuned, judged per category
 - [ ] Gradio demo on Hugging Face Spaces
 - [ ] Build vs. buy: fine-tuned BLIP vs. a hosted multimodal API on the wild set (quality, latency, cost per 1,000 images)
 

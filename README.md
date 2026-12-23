@@ -9,22 +9,20 @@
 [![Live demo](https://img.shields.io/badge/%F0%9F%A4%97%20Live%20demo-Hugging%20Face%20Space-yellow)](https://huggingface.co/spaces/butcher0911/image-captioning-demo)
 [![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-blip--flickr8k--captioner-blue)](https://huggingface.co/butcher0911/blip-flickr8k-captioner)
 
-Generate a one-sentence description of any photo. I built a classic
-**CNN + attention LSTM** from scratch, measured where it stops improving, then
-**fine-tuned BLIP**, a pre-trained vision-language transformer, on the same data
-and test split so the two can be compared directly. Everything runs on a free
-Colab GPU.
+An image captioning system built in two stages: a **CNN + attention LSTM**
+trained from scratch as a baseline, and **BLIP**, a pre-trained vision-language
+transformer, fine-tuned on the same data and test split so the two can be
+compared directly. Trained on a free Colab T4 GPU and deployed as a live demo.
 
-**Try it:** [live demo](https://huggingface.co/spaces/butcher0911/image-captioning-demo): upload a photo and compare the two models side by side. The fine-tuned model is on the Hugging Face Hub as [`butcher0911/blip-flickr8k-captioner`](https://huggingface.co/butcher0911/blip-flickr8k-captioner).
+**[Live demo](https://huggingface.co/spaces/butcher0911/image-captioning-demo)** ·
+**[Model on the Hugging Face Hub](https://huggingface.co/butcher0911/blip-flickr8k-captioner)**
 
 <p align="center"><img src="assets/test_image.jpg" width="360" alt="Sunset over a rocky beach at low tide, with two people standing on the rocks"></p>
 
-| Model | Caption for my photo above |
+| Model | Caption |
 |---|---|
-| BLIP, zero-shot | *"a person walking on the beach"*: right scene, but vague |
-| BLIP fine-tuned on Flickr8k | *"a man is walking on the beach at sunset"*: adds the sunset |
-
-Captions come from the live demo. The fine-tuned model adds detail like *sunset*, but neither model notices the rocks and tide pools, and it guesses "a man" for two small figures. These are typical of the limits covered in the [wild-set results](#real-world-photos-wild-set).
+| BLIP, zero-shot | *"a person walking on the beach"* |
+| BLIP, fine-tuned on Flickr8k | *"a man is walking on the beach at sunset"* |
 
 ---
 
@@ -37,9 +35,9 @@ Captions come from the live demo. The fine-tuned model adds detail like *sunset*
 | BLIP-base, zero-shot, beam 3 | 0.658 | 0.253 | 0.431 | 0.672 | none |
 | **BLIP-base, fine-tuned, beam 3** | **0.748** | **0.342** | **0.556** | **0.973** | 5 epochs, ~18 min on a T4, ViT frozen |
 
-**+57% BLEU-4 over the LSTM, +45% CIDEr over zero-shot BLIP.** Raw numbers and the
-training log: [`results/`](results/). (Produced with an earlier, longer version of
-`blip/` using the same settings: batch 32, lr 2e-5, frozen image encoder.)
+**+57% BLEU-4 over the LSTM, +45% CIDEr over zero-shot BLIP.** Raw metrics and the
+training log are in [`results/`](results/); they were produced with an earlier revision
+of `blip/` using identical settings (batch 32, lr 2e-5, frozen image encoder).
 \* NLTK's METEOR, which reads higher than the Java METEOR used in papers; compare it only within this table.
 
 **What the baseline experiments showed** (10 epochs each, best validation BLEU-4):
@@ -74,16 +72,15 @@ the one evaluated.
 
 Fine-tuning taught the model Flickr8k's style: who, wearing what, doing what,
 where. Average caption length went from 6.5 to 11.0 words. It also introduced
-mistakes the pre-trained model didn't make (cricket → croquet). That is the
-next thing to study.
+mistakes the pre-trained model didn't make (cricket → croquet).
 
 ### Real-world photos ("wild set")
 
 Benchmarks only show how a model does on its own kind of data. To see whether
-fine-tuning on Flickr8k helps or hurts on everyday photos, I collected **85
-phone photos from friends**: Indian streets and food, Swiss towns, animals,
-vehicles, night scenes, signs. Both BLIP versions captioned each one, and each
-pair was judged by hand: which caption describes the photo better?
+fine-tuning on Flickr8k helps or hurts on everyday photos, I evaluated both
+models on **85 phone photos** outside the dataset: Indian streets and food, Swiss towns, animals,
+vehicles, night scenes, signs. Each pair of captions was judged by hand:
+which one describes the photo better?
 
 | Verdict | Photos |
 |---|---|
@@ -119,8 +116,8 @@ pair was judged by hand: which caption describes the photo better?
   pasta), reading text (*"Belgique Bites"* read as *"deluxe bits"*) and landmarks
   (a Swiss waterfall called Niagara).
 
-Every caption and verdict, with a note on each: [`results/wild_set_verdicts.csv`](results/wild_set_verdicts.csv).
-The photos stay private.
+All captions and verdicts: [`results/wild_set_verdicts.csv`](results/wild_set_verdicts.csv).
+The photos themselves are not published, for privacy.
 
 ---
 
@@ -159,17 +156,16 @@ transfer learning, mixed precision, the metrics) are written up in
 - **Fair comparison by construction.** Both stages use the same image-level
   80/10/10 split (seed 42) and the same caption cleaning. A test checks that
   the BLIP code reproduces the baseline's split exactly.
-- **Found a train/inference mismatch most tutorials miss.** BLIP's `generate()`
+- **Fixed a train/inference token mismatch.** BLIP's `generate()`
   starts every caption from a `[DEC]` token, while tokenized training text
   starts with `[CLS]`. Training swaps it so the model learns what it is later
   asked to do.
 - **Fits a free GPU.** fp16 mixed precision and a frozen image encoder: 5 epochs
   in about 18 minutes on a Colab T4.
-- **Deployed for free.** The demo runs on a ZeroGPU Space: a GPU is attached only while a
-  caption is generated. (Hugging Face moved free CPU Spaces behind its PRO plan in 2026;
-  ZeroGPU is still free for personal accounts, with PyTorch pinned to a supported version.)
-- **Small and readable.** Stage 2 is four short scripts (~300 lines) you can run
-  directly; the notebook just calls them.
+- **Deployed at zero cost.** The demo runs on a Hugging Face ZeroGPU Space, which
+  attaches a GPU only while a caption is being generated.
+- **Small and readable.** Stage 2 is four short scripts (~300 lines); the notebook
+  only calls them.
 
 ## Repository layout
 
@@ -202,7 +198,7 @@ processor = BlipProcessor.from_pretrained("butcher0911/blip-flickr8k-captioner")
 model = BlipForConditionalGeneration.from_pretrained("butcher0911/blip-flickr8k-captioner")
 ```
 
-The demo also has an API ("Use via API" at the bottom of the Space).
+The demo can also be called as an API ("Use via API" on the Space).
 
 **Train and evaluate it yourself on Colab (free T4 GPU):** open `notebooks/02_blip_finetune.ipynb` and run the
 cells top to bottom. You'll need a Kaggle API key for the dataset.
@@ -220,17 +216,12 @@ python caption.py  my_photo.jpg --model runs/blip_flickr8k/best
 
 The Flickr8k folder is the Kaggle dataset `adityajn105/flickr8k` (`Images/` + `captions.txt`).
 
-## Roadmap
+## Acknowledgements
 
-- [x] Stage 1: attention LSTM baseline + three ablations
-- [x] Stage 2: fine-tuned BLIP, evaluated on the same test split
-- [x] Wild set: 85 everyday photos from friends, zero-shot vs fine-tuned, judged per category
-- [x] Live demo on a Hugging Face Space (ZeroGPU) + model on the Hub
-- [ ] Build vs. buy: fine-tuned BLIP vs. a hosted multimodal API on the wild set (quality, latency, cost per 1,000 images)
+Built on [BLIP](https://github.com/salesforce/BLIP) (Salesforce, BSD-3-Clause) and the
+Flickr8k dataset (Hodosh et al., 2013). The baseline follows *Show, Attend and Tell*
+(Xu et al., 2015).
 
-## References
+## License
 
-- Xu et al., 2015. *Show, Attend and Tell: Neural Image Caption Generation with Visual Attention.*
-- Li et al., 2022. *BLIP: Bootstrapping Language-Image Pre-training for Unified Vision-Language Understanding and Generation.*
-- Vedantam et al., 2015. *CIDEr: Consensus-based Image Description Evaluation.*
-- Dataset: Flickr8k (Hodosh et al., 2013), via Kaggle.
+MIT, see [LICENSE](LICENSE).

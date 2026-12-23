@@ -6,12 +6,16 @@
 ![Colab T4](https://img.shields.io/badge/Trained%20on-Colab%20T4%20(free)-F9AB00?logo=googlecolab&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
+[![Live demo](https://img.shields.io/badge/%F0%9F%A4%97%20Live%20demo-Hugging%20Face%20Space-yellow)](https://huggingface.co/spaces/butcher0911/image-captioning-demo)
+[![Model](https://img.shields.io/badge/%F0%9F%A4%97%20Model-blip--flickr8k--captioner-blue)](https://huggingface.co/butcher0911/blip-flickr8k-captioner)
 
 Generate a one-sentence description of any photo. I built a classic
 **CNN + attention LSTM** from scratch, measured where it stops improving, then
 **fine-tuned BLIP**, a pre-trained vision-language transformer, on the same data
 and test split so the two can be compared directly. Everything runs on a free
 Colab GPU.
+
+**Try it:** [live demo](https://huggingface.co/spaces/butcher0911/image-captioning-demo): upload a photo and compare the two models side by side. The fine-tuned model is on the Hugging Face Hub as [`butcher0911/blip-flickr8k-captioner`](https://huggingface.co/butcher0911/blip-flickr8k-captioner).
 
 <p align="center"><img src="assets/test_image.jpg" width="480" alt="A man walking a golden retriever on a leash in a park"></p>
 
@@ -160,6 +164,9 @@ transfer learning, mixed precision, the metrics) are written up in
   asked to do.
 - **Fits a free GPU.** fp16 mixed precision and a frozen image encoder: 5 epochs
   in about 18 minutes on a Colab T4.
+- **Deployed for free.** The demo runs on a ZeroGPU Space: a GPU is attached only while a
+  caption is generated. (Hugging Face moved free CPU Spaces behind its PRO plan in 2026;
+  ZeroGPU is still free for personal accounts, with PyTorch pinned to a supported version.)
 - **Small and readable.** Stage 2 is four short scripts (~300 lines) you can run
   directly; the notebook just calls them.
 
@@ -186,7 +193,17 @@ Datasets, model checkpoints and the wild-set photos live on Google Drive, not in
 
 ## Quickstart
 
-**On Colab (free T4 GPU):** open `notebooks/02_blip_finetune.ipynb` and run the
+**Use the model** (no training needed):
+
+```python
+from transformers import BlipForConditionalGeneration, BlipProcessor
+processor = BlipProcessor.from_pretrained("butcher0911/blip-flickr8k-captioner")
+model = BlipForConditionalGeneration.from_pretrained("butcher0911/blip-flickr8k-captioner")
+```
+
+The demo also has an API ("Use via API" at the bottom of the Space).
+
+**Train and evaluate it yourself on Colab (free T4 GPU):** open `notebooks/02_blip_finetune.ipynb` and run the
 cells top to bottom. You'll need a Kaggle API key for the dataset.
 
 **Commands** (from the `blip/` folder, on a machine with a GPU):
@@ -207,7 +224,7 @@ The Flickr8k folder is the Kaggle dataset `adityajn105/flickr8k` (`Images/` + `c
 - [x] Stage 1: attention LSTM baseline + three ablations
 - [x] Stage 2: fine-tuned BLIP, evaluated on the same test split
 - [x] Wild set: 85 everyday photos from friends, zero-shot vs fine-tuned, judged per category
-- [ ] Gradio demo on Hugging Face Spaces
+- [x] Live demo on a Hugging Face Space (ZeroGPU) + model on the Hub
 - [ ] Build vs. buy: fine-tuned BLIP vs. a hosted multimodal API on the wild set (quality, latency, cost per 1,000 images)
 
 ## References

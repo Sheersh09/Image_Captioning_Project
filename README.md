@@ -26,72 +26,76 @@ compared directly. Trained on a free Colab T4 GPU and deployed as a live demo.
 
 ---
 
-## Results (Flickr8k test set, 810 images)
+## Results
 
-| Model | BLEU-1 | BLEU-4 | METEOR* | CIDEr | Training |
-|---|---|---|---|---|---|
-| ResNet50 + attention LSTM, greedy | 0.615 | 0.200 | 0.418 | – | 10 epochs, 10.6M params |
-| ResNet50 + attention LSTM, beam 3 | 0.631 | 0.218 | 0.430 | – | ″ |
-| BLIP-base, zero-shot, beam 3 | 0.658 | 0.253 | 0.431 | 0.672 | none |
-| **BLIP-base, fine-tuned, beam 3** | **0.748** | **0.342** | **0.556** | **0.973** | 5 epochs, ~18 min on a T4, ViT frozen |
+Evaluated on the Flickr8k test set (810 images, 5 reference captions each).
 
-**+57% BLEU-4 over the LSTM, +45% CIDEr over zero-shot BLIP.** Raw metrics and the
-training log are in [`results/`](results/); they were produced with an earlier revision
-of `blip/` using identical settings (batch 32, lr 2e-5, frozen image encoder).
-\* NLTK's METEOR, which reads higher than the Java METEOR used in papers; compare it only within this table.
+| Model | BLEU-4 | METEOR\* | CIDEr |
+|---|---|---|---|
+| ResNet50 + attention LSTM (baseline) | 0.218 | 0.430 | – |
+| BLIP-base, zero-shot | 0.253 | 0.431 | 0.672 |
+| **BLIP-base, fine-tuned** | **0.342** | **0.556** | **0.973** |
 
-**What the baseline experiments showed** (10 epochs each, best validation BLEU-4):
+- **Fine-tuning gave +57% BLEU-4 over the LSTM baseline and +45% CIDEr over zero-shot BLIP**,
+  in about 18 minutes of training on a free T4 GPU.
+- **The baseline hit an architectural ceiling.** The baseline and two variants (stronger
+  regularisation, a coverage penalty) all landed within ±0.01 BLEU-4, so better hyper-parameters weren't
+  going to close the gap. That motivated Stage 2.
+- **Captions became more detailed.** Average length went from 6.5 to 11.0 words, for example
+  *"a little girl on a skateboard"* became *"a little girl in pink pants and a white shirt is
+  dancing on a sidewalk"*.
+- **Fine-tuning also introduced some errors.** For example, *cricket* became *croquet* on one test image.
 
-| Variant | Val BLEU-4 | Takeaway |
+<sub>\* NLTK's METEOR, which reads higher than the Java METEOR used in papers; compare it only within
+this table. All scores use beam search (3 beams). Raw metrics and logs are in [`results/`](results/),
+produced with an earlier revision of `blip/` using identical settings.</sub>
+
+<details>
+<summary><b>Full metrics, ablations and training curve</b></summary>
+
+| Model | BLEU-1 | BLEU-4 | METEOR | CIDEr |
+|---|---|---|---|---|
+| LSTM, greedy | 0.615 | 0.200 | 0.418 | – |
+| LSTM, beam 3 | 0.631 | 0.218 | 0.430 | – |
+| BLIP zero-shot | 0.658 | 0.253 | 0.431 | 0.672 |
+| BLIP fine-tuned | 0.748 | 0.342 | 0.556 | 0.973 |
+
+**Baseline variants** (validation BLEU-4): baseline 0.206 · stronger regularisation 0.208 ·
+coverage penalty 0.198. The baseline matches the ~0.195 reported for this architecture in
+*Show, Attend and Tell*.
+
+**BLIP fine-tuning** (validation CIDEr per epoch): 0.998 → **1.050** → 1.029 → 1.049 → 1.044.
+Validation CIDEr peaked at epoch 2 even though training loss kept falling (2.11 → 1.82), so the
+epoch-2 checkpoint is the one evaluated.
+
+| Zero-shot BLIP | Fine-tuned BLIP | Human reference |
 |---|---|---|
-| Baseline | 0.206 | matches the ~0.195 reported for this architecture on Flickr8k in *Show, Attend and Tell* |
-| + stronger regularisation | 0.208 | within noise |
-| + coverage (doubly-stochastic attention) penalty | 0.198 | fixed nothing measurable |
-
-Three different tweaks landed within ±0.01, so the limit is the architecture,
-not the hyper-parameters. That is the case for Stage 2.
-
-**Fine-tuning BLIP** (validation CIDEr on 300 images after each epoch):
-
-| Epoch | 1 | 2 | 3 | 4 | 5 |
-|---|---|---|---|---|---|
-| Train loss | 2.114 | 1.958 | 1.885 | 1.842 | 1.824 |
-| Val CIDEr | 0.998 | **1.050** | 1.029 | 1.049 | 1.044 |
-
-Validation CIDEr peaks at epoch 2 while training loss keeps falling: on 6k
-images the model starts memorising after two passes. The epoch-2 checkpoint is
-the one evaluated.
-
-**What fine-tuning changed** (test images, zero-shot → fine-tuned):
-
-| Zero-shot BLIP | Fine-tuned BLIP | A human reference |
-|---|---|---|
-| a little girl on a skateboard | a little girl in pink pants and a white shirt is dancing on a sidewalk | a girl dances on a sidewalk |
 | a football game being played | a football player in a red uniform is being held up by a referee | a football player in red and white is holding both hands up |
-| a group of people playing a game of cricket | a group of men playing a game of croquet ❌ | people playing cricket on a field |
+| a group of people playing a game of cricket | a group of men playing a game of croquet | people playing cricket on a field |
 
-Fine-tuning taught the model Flickr8k's style: who, wearing what, doing what,
-where. Average caption length went from 6.5 to 11.0 words. It also introduced
-mistakes the pre-trained model didn't make (cricket → croquet).
+</details>
 
-### Real-world photos ("wild set")
+### Real-world photos
 
-Benchmarks only show how a model does on its own kind of data. To see whether
-fine-tuning on Flickr8k helps or hurts on everyday photos, I evaluated both
-models on **85 phone photos** outside the dataset: Indian streets and food, Swiss towns, animals,
-vehicles, night scenes, signs. Each pair of captions was judged by hand:
-which one describes the photo better?
+Benchmarks only measure performance on the dataset's own kind of images. To check
+generalisation, I captioned **85 everyday phone photos** with both BLIP versions:
+Indian streets and food, Swiss towns, animals, vehicles, night scenes and signs.
+I then judged by hand which caption described each photo better.
 
-| Verdict | Photos |
-|---|---|
-| Fine-tuned better | **41** (48%) |
-| Both equally good | 32 (38%) |
-| Zero-shot better | 9 (11%) |
-| Both wrong | 3 (4%) |
+**The fine-tuned model was better on 48% of photos and equally good on 38%, so better or
+as good on 86% overall.** The zero-shot model was better on 11%, and both were wrong on 4%.
 
-**Fine-tuned is better or as good on 86% of real-world photos.** By category:
+- **Gained: detail.** *"two blue and gold macaws"* instead of *"two parrots"*;
+  *"a silver plate with two slices of toasted bread"* instead of *"a plate of food"*.
+- **Lost: some world knowledge.** Zero-shot says *"an air india plane"*; fine-tuned says
+  *"a red and white airplane"*. It also occasionally gets details wrong, such as calling a woman a man.
+- **Both models fail on** exact species, dish names, reading text and landmarks
+  (a Swiss waterfall captioned as Niagara).
 
-| Category | Photos | Fine-tuned better | Both good | Zero-shot better | Both wrong |
+<details>
+<summary><b>Breakdown by category</b></summary>
+
+| Category | Photos | Fine-tuned better | Equal | Zero-shot better | Both wrong |
 |---|---|---|---|---|---|
 | Animals | 20 | 11 | 8 | 0 | 1 |
 | Vehicles | 11 | 6 | 3 | 2 | 0 |
@@ -104,19 +108,9 @@ which one describes the photo better?
 | Night | 4 | 2 | 2 | 0 | 0 |
 | Text / signs | 3 | 2 | 1 | 0 | 0 |
 
-- **What fine-tuning added: detail.** *"three white ducks are swimming in a pond"*
-  vs. *"ducks swimming in a pond"*; *"two blue and gold macaws"* vs. *"two parrots"*;
-  *"a silver plate with two slices of toasted bread"* vs. *"a plate of food"*.
-- **What it cost:** some world knowledge (zero-shot names *"an air india plane"*,
-  fine-tuned says *"a red and white airplane"*), and occasional wrong details
-  (a parked car described as driving, a woman described as a man). A few captions
-  are also inconsistent, e.g. a highway called a rural road.
-- **Where both fail, the limits of a 0.25B-parameter captioner:** exact species
-  (a goose called a duck, a squirrel called a monkey), dish names (noodles called
-  pasta), reading text (*"Belgique Bites"* read as *"deluxe bits"*) and landmarks
-  (a Swiss waterfall called Niagara).
+</details>
 
-All captions and verdicts: [`results/wild_set_verdicts.csv`](results/wild_set_verdicts.csv).
+All captions and verdicts are in [`results/wild_set_verdicts.csv`](results/wild_set_verdicts.csv).
 The photos themselves are not published, for privacy.
 
 ---

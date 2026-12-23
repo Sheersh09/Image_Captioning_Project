@@ -23,6 +23,7 @@ except ImportError:  # running locally
 
 PRETRAINED = "Salesforce/blip-image-captioning-base"
 FINE_TUNED = os.environ.get("MODEL_ID", PRETRAINED)
+REPO = "https://github.com/Sheersh09/Image_Captioning_Project"
 
 
 def load(model_id):
@@ -52,16 +53,38 @@ def caption(image):
     return generate("fine_tuned", image), generate("zero_shot", image, prompt="a picture of")
 
 
-demo = gr.Interface(
-    fn=caption,
-    inputs=gr.Image(type="pil", label="Photo"),
-    outputs=[gr.Textbox(label="Fine-tuned BLIP (Flickr8k)"), gr.Textbox(label="Pretrained BLIP (no fine-tuning)")],
-    title="Image captioning: pretrained vs fine-tuned BLIP",
-    description=("Upload a photo. The fine-tuned model was trained on Flickr8k and gives more detailed captions; "
-                 "it scores BLEU-4 0.342 vs 0.253 for the pretrained model on the Flickr8k test set. "
-                 "Code: https://github.com/Sheersh09/Image_Captioning_Project"),
-    flagging_mode="never",
-)
+RESULTS = """
+| Model | BLEU-4 | METEOR | CIDEr |
+|---|---|---|---|
+| Pretrained BLIP | 0.253 | 0.431 | 0.672 |
+| **Fine-tuned BLIP** | **0.342** | **0.556** | **0.973** |
+
+Scores on the Flickr8k test set (810 images). On 85 real-world photos, the fine-tuned model's caption was better or equally good 86% of the time.
+"""
+
+with gr.Blocks(title="Image captioning: pretrained vs fine-tuned BLIP") as demo:
+    gr.Markdown(
+        "# Image captioning: pretrained vs fine-tuned BLIP\n"
+        "Upload a photo to compare BLIP before and after fine-tuning on Flickr8k. "
+        f"[Code on GitHub]({REPO})",
+        elem_classes="center",
+    )
+    with gr.Row(equal_height=True):
+        with gr.Column():
+            image = gr.Image(type="pil", label="Photo", height=360)
+            with gr.Row():
+                clear = gr.ClearButton(value="Clear")
+                run = gr.Button("Generate captions", variant="primary")
+        with gr.Column():
+            fine_tuned = gr.Textbox(label="Fine-tuned BLIP (Flickr8k)", lines=2)
+            zero_shot = gr.Textbox(label="Pretrained BLIP (no fine-tuning)", lines=2)
+            with gr.Accordion("How the two models compare", open=False):
+                gr.Markdown(RESULTS)
+
+    clear.add([image, fine_tuned, zero_shot])
+    run.click(caption, inputs=image, outputs=[fine_tuned, zero_shot])
+
+CSS = ".gradio-container {max-width: 1100px !important; margin: auto} .center {text-align: center}"
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(theme=gr.themes.Soft(primary_hue="indigo", font=gr.themes.GoogleFont("Inter")), css=CSS)

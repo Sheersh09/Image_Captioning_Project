@@ -8,5 +8,4 @@ outputs/
 kaggle.json
 .venv/
 venv/
-*.egg-info/
 .pytest_cache/

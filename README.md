@@ -146,7 +146,7 @@ cells top to bottom. You'll need a Kaggle API key for the dataset.
 **Commands** (from the `blip/` folder, on a machine with a GPU):
 
 ```bash
-pip install torch transformers pycocoevalcap nltk kagglehub
+pip install -r ../requirements.txt
 
 python evaluate.py --data <flickr8k folder> --prompt "a picture of" --out results/zero_shot
 python train.py    --data <flickr8k folder> --out runs/blip_flickr8k

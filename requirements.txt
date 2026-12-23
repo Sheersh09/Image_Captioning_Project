@@ -1,6 +1,9 @@
+# Both stages. On Colab, torch/transformers/pillow/matplotlib are preinstalled.
 torch
 torchvision
-nltk
-kagglehub
-matplotlib
+transformers
 pillow
+matplotlib
+nltk
+pycocoevalcap
+kagglehub

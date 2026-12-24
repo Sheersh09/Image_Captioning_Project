@@ -143,7 +143,8 @@ flowchart LR
 
 The ideas behind both stages (attention, teacher forcing, beam search,
 transfer learning, mixed precision, the metrics) are written up in
-**[docs/CONCEPTS.md](docs/CONCEPTS.md)**.
+**[docs/CONCEPTS.md](docs/CONCEPTS.md)**. UML diagrams of the code (modules, classes, and the training,
+evaluation and demo flows) are in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ## Engineering highlights
 
@@ -176,7 +177,9 @@ transfer learning, mixed precision, the metrics) are written up in
 │   └── 02_blip_finetune.ipynb
 ├── results/                 # metrics behind the tables above
 ├── tests/test_data.py       # the split matches the baseline's
-├── docs/CONCEPTS.md         # the deep-learning concepts, explained
+├── docs/
+│   ├── CONCEPTS.md          # the deep-learning concepts, explained
+│   └── ARCHITECTURE.md      # UML diagrams of the code
 └── assets/
 ```
 
